@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>The Twin Mirror · Nine Twins</title>
+<meta name="description" content="Every face has a twin. Open the mirror and watch yours come to life, stitch by stitch.">
+<meta property="og:title" content="The Twin Mirror · Nine Twins">
+<meta property="og:description" content="Every face has a twin. Meet yours.">
+<style>
+:root{--accent:#5B2EFF;--accent2:#8E75FF;--text:#f5f5f7;--muted:#8e8e93;--line:rgba(255,255,255,.12);--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;background:#000;color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#cv{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-action:none}
+video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0}
+.top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top)) 18px 14px;z-index:5;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.22em;font-size:12px;text-decoration:none;color:#fff}
+.brand b{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--accent);font-size:12px;letter-spacing:0;box-shadow:0 6px 20px rgba(91,46,255,.5)}
+.pills{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.pill{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.04em;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);min-width:118px;justify-content:space-between;transition:opacity .3s}
+.pill i{display:block;width:44px;height:4px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+.pill i u{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),#fff);border-radius:4px;width:0;transition:width .12s}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:14px 14px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.7));display:flex;flex-direction:column;align-items:center;gap:12px}
+.row{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:2px 4px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.seg{display:inline-flex;background:rgba(255,255,255,.1);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:999px;padding:3px;border:1px solid var(--line)}
+.seg button{padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;color:rgba(255,255,255,.75);transition:all .25s;white-space:nowrap}
+.seg button.on{background:#fff;color:#000}
+.chip{flex:none;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:rgba(0,0,0,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);color:rgba(255,255,255,.8);transition:all .2s;white-space:nowrap}
+.chip.on{border-color:#fff;color:#fff;background:rgba(255,255,255,.16)}
+.chip s{display:block;width:14px;height:14px;border-radius:50%;text-decoration:none}
+.shoot{display:flex;align-items:center;justify-content:center;gap:34px}
+.shutter{width:74px;height:74px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;transition:transform .15s}
+.shutter:active{transform:scale(.92)}
+.shutter span{width:58px;height:58px;border-radius:50%;background:#fff;display:block}
+.side{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);font-size:18px}
+.side svg{width:21px;height:21px}
+.hint{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:4;font-size:15px;font-weight:600;padding:12px 18px;border-radius:20px;text-align:center;max-width:86vw;line-height:1.35;background:rgba(0,0,0,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);opacity:0;transition:opacity .4s;pointer-events:none}
+.hint.on{opacity:1}
+/* intro */
+.intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px;background:radial-gradient(80% 60% at 50% 0%,rgba(91,46,255,.32),transparent 70%),#000;transition:opacity .6s}
+.intro.out{opacity:0;pointer-events:none}
+.intro .eye{font-size:12px;font-weight:700;letter-spacing:.24em;color:var(--accent2);margin-bottom:18px}
+.intro h1{font-size:clamp(44px,11vw,88px);line-height:1;font-weight:700;letter-spacing:-.04em;background:linear-gradient(180deg,#fff 30%,#b9adff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro p{max-width:440px;margin-top:18px;color:var(--muted);font-size:17px;line-height:1.45}
+.go{margin-top:34px;padding:15px 30px;border-radius:999px;background:#fff;color:#000;font-size:17px;font-weight:600;box-shadow:0 10px 40px rgba(255,255,255,.15)}
+.go:disabled{opacity:.5}
+.small{margin-top:18px;font-size:13px;color:var(--muted)}
+.needle{width:160px;height:56px;margin:0 auto 26px;display:block}
+/* modal */
+.modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
+.modal.on{display:flex}
+.modal img{max-height:68dvh;max-width:88vw;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.7);border:1px solid var(--line)}
+.mbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.mbtn{padding:13px 22px;border-radius:999px;font-size:15px;font-weight:600;background:rgba(255,255,255,.12);border:1px solid var(--line);text-decoration:none;color:#fff}
+.mbtn.p{background:#fff;color:#000}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:25;transition:opacity .5s}
+.flash.on{opacity:.85;transition:none}
+.err{color:#ff8a80}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<video id="vid" playsinline muted autoplay></video>
+
+<div class="top">
+  <a class="brand" href="/"><b>NT</b><span id="tTitle">THE TWIN MIRROR</span></a>
+  <div class="pills" id="pills"></div>
+</div>
+<div class="hint" id="hint"></div>
+
+<div class="bottom" id="ui" style="display:none">
+  <div class="seg" id="modeSeg"></div>
+  <div class="row" id="themeRow"></div>
+  <div class="row" id="stitchRow"></div>
+  <div class="shoot">
+    <button class="side" id="infoBtn" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+    <button class="shutter" id="shutter" aria-label="Capture"><span></span></button>
+    <button class="side" id="flipBtn" aria-label="Swap sides"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></button>
+  </div>
+</div>
+
+<div class="intro" id="intro">
+  <svg class="needle" viewBox="0 0 160 56" fill="none"><path d="M6 40 C 40 4, 70 52, 100 22 S 140 20, 154 10" stroke="#8E75FF" stroke-width="2.4" stroke-dasharray="7 5" stroke-linecap="round"/><path d="M150 4 L158 16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+  <div class="eye" id="iEye">NINE TWINS · THE TWIN MIRROR</div>
+  <h1 id="iH">Meet your twin.</h1>
+  <p id="iP">Every face has a twin: the dream and the execution. Open the mirror and watch yours come to life, stitch by stitch.</p>
+  <button class="go" id="goBtn">Open the mirror</button>
+  <div class="small" id="iS">Best in good light. Nothing leaves your device.</div>
+</div>
+
+<div class="modal" id="modal">
+  <img id="shot" alt="">
+  <div class="mbtns"><button class="mbtn p" id="shareBtn">Share</button><a class="mbtn" id="dlBtn" download="nine-twins-twin.jpg">Save</a><button class="mbtn" id="closeBtn">Close</button></div>
+</div>
+<div class="flash" id="flash"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODEL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const FONT='-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,Arial,sans-serif';
+
+/* ---------- textes (anglais par défaut, français auto) ---------- */
+const FR=(navigator.language||'').toLowerCase().startsWith('fr');
+const T=FR?{
+  eye:'NINE TWINS · LE MIROIR JUMEAU',h:'Rencontre ton jumeau.',p:"Chaque visage a son jumeau : le rêve et sa réalisation. Ouvre le miroir et regarde le tien prendre vie, point par point.",
+  go:'Ouvrir le miroir',s:'Mieux avec une bonne lumière. Rien ne quitte ton appareil.',title:'LE MIROIR JUMEAU',
+  loading:'On enfile l’aiguille…',look:'Regarde la caméra',noCam:"Impossible d'ouvrir la caméra. Autorise-la dans les réglages du navigateur.",
+  split:'Moitié',twin:'Jumeau',you:'Toi',share:'Partager',save:'Enregistrer',close:'Fermer',
+  info:'Souris pour faire briller ton jumeau. Fais un bisou pour envoyer des cœurs brodés.',
+  you2:'TOI',tw2:'TON JUMEAU',noTrack:'Suivi du visage indisponible : mode broderie simple.'
+}:{
+  eye:'NINE TWINS · THE TWIN MIRROR',h:'Meet your twin.',p:'Every face has a twin: the dream and the execution. Open the mirror and watch yours come to life, stitch by stitch.',
+  go:'Open the mirror',s:'Best in good light. Nothing leaves your device.',title:'THE TWIN MIRROR',
+  loading:'Threading the needle…',look:'Look at the camera',noCam:'Could not open the camera. Allow it in your browser settings.',
+  split:'Split',twin:'Twin',you:'You',share:'Share',save:'Save',close:'Close',
+  info:'Smile to make your twin sparkle. Blow a kiss to send stitched hearts.',
+  you2:'YOU',tw2:'YOUR TWIN',noTrack:'Face tracking unavailable: simple embroidery mode.'
+};
+if(FR)document.documentElement.lang='fr';
+$('#iEye').textContent=T.eye;$('#iH').textContent=T.h;$('#iP').textContent=T.p;$('#goBtn').textContent=T.go;$('#iS').textContent=T.s;$('#tTitle').textContent=T.title;
+$('#shareBtn').textContent=T.share;$('#dlBtn').textContent=T.save;$('#closeBtn').textContent=T.close;
+
+/* ---------- réglages ---------- */
+const THEMES={
+  natural:{label:'Natural',sw:'linear-gradient(135deg,#d9a27a,#3b5a8c)',fabric:'#1c1a1e',outline:[246,240,230],
+    pal:[[22,20,24],[52,40,38],[86,60,50],[124,86,66],[164,118,92],[200,152,120],[226,190,160],[244,224,204],[250,248,242],[118,32,42],[176,60,66],[214,110,110],[40,60,110],[80,120,170],[64,104,84],[91,46,255],[150,150,162],[196,178,96]]},
+  ink:{label:'Ink',sw:'linear-gradient(135deg,#ede6d6,#121a2e)',fabric:'#111a2d',ramp:[null,[237,230,214,.38],[237,230,214,.7],[246,240,228,1]],outline:[246,240,228]},
+  nine:{label:'Nine',sw:'linear-gradient(135deg,#5B2EFF,#ffffff)',fabric:'#07060c',ramp:[null,[48,22,140],[91,46,255],[162,142,255],[238,234,255]],outline:[255,255,255]},
+  gold:{label:'Gold',sw:'linear-gradient(135deg,#ffe2a0,#0d1a14)',fabric:'#0c1813',ramp:[null,[104,76,30],[176,136,58],[224,188,108],[255,240,200]],outline:[255,233,176]},
+  rose:{label:'Rose',sw:'linear-gradient(135deg,#ffb3c7,#2a0f1a)',fabric:'#1a0a12',ramp:[null,[120,30,60],[200,70,110],[255,150,180],[255,228,236]],outline:[255,214,226]}
+};
+const STITCH={cross:'Cross',hatch:'Hatch',dots:'French knots'};
+const DENS={fine:['Fine',80],classic:['Classic',58],bold:['Bold',40]};
+const S={mode:'split',theme:'natural',stitch:'cross',dens:'classic',swap:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem('nt-twin')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('nt-twin',JSON.stringify(S))}catch(e){}};
+
+/* ---------- canvas ---------- */
+const cv=$('#cv'),g=cv.getContext('2d'),video=$('#vid');
+const tw=document.createElement('canvas'),tg=tw.getContext('2d');
+const sm=document.createElement('canvas'),sg=sm.getContext('2d',{willReadFrequently:true});
+let W=0,H=0,DPR=1,fabricPat={};
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2);const w=innerWidth,h=innerHeight;const k=Math.min(DPR,1100/Math.min(w,h));W=Math.round(w*k);H=Math.round(h*k);cv.width=tw.width=W;cv.height=tw.height=H;fabricPat={}}
+addEventListener('resize',resize);resize();
+
+/* tissu (lin) */
+function fabric(col){
+  if(fabricPat[col])return fabricPat[col];
+  const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d');x.fillStyle=col;x.fillRect(0,0,192,192);
+  for(let i=0;i<192;i+=2){x.fillStyle=`rgba(255,255,255,${Math.random()*0.045})`;x.fillRect(0,i,192,1);x.fillStyle=`rgba(0,0,0,${0.05+Math.random()*0.12})`;x.fillRect(i,0,1,192)}
+  for(let y=0;y<192;y+=3)for(let xx=(y/3%2)*1.5;xx<192;xx+=3){x.fillStyle='rgba(255,255,255,0.03)';x.fillRect(xx,y,1.5,1.5)}
+  return fabricPat[col]=g.createPattern(c,'repeat');
+}
+
+/* ---------- caméra + suivi du visage ---------- */
+let lm=null,lastVT=-1,res=null,pts=null,blend={},faceSeen=0,C=null;
+async function start(){
+  const go=$('#goBtn');go.disabled=true;go.textContent=T.loading;
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+    video.srcObject=st;await video.play();
+  }catch(e){go.disabled=false;go.textContent=T.go;$('#iS').innerHTML='<span class="err">'+T.noCam+'</span>';return}
+  $('#intro').classList.add('out');$('#ui').style.display='';buildUI();requestAnimationFrame(frame);
+  try{
+    const v=await import(MP+'/vision_bundle.mjs');C=v.FaceLandmarker;const fs=await v.FilesetResolver.forVisionTasks(MP+'/wasm');
+    const opt=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true});
+    try{lm=await C.createFromOptions(fs,opt('GPU'))}catch(e){lm=await C.createFromOptions(fs,opt('CPU'))}
+  }catch(e){console.warn(e);hint(T.noTrack,4000)}
+}
+$('#goBtn').onclick=start;
+let hintT;function hint(t,ms=2000){const h=$('#hint');h.textContent=t;h.classList.add('on');clearTimeout(hintT);hintT=setTimeout(()=>h.classList.remove('on'),ms)}
+
+function track(){
+  if(!lm||video.readyState<2||video.currentTime===lastVT)return;
+  lastVT=video.currentTime;
+  try{
+    res=lm.detectForVideo(video,performance.now());
+    const f=res.faceLandmarks&&res.faceLandmarks[0];
+    if(f){
+      if(!pts||pts.length!==f.length)pts=f.map(p=>({x:p.x,y:p.y}));
+      else for(let i=0;i<f.length;i++){pts[i].x+=(f[i].x-pts[i].x)*0.6;pts[i].y+=(f[i].y-pts[i].y)*0.6}
+      faceSeen=performance.now();
+      const b=res.faceBlendshapes&&res.faceBlendshapes[0];if(b)b.categories.forEach(c=>{blend[c.categoryName]=(blend[c.categoryName]||0)*0.5+c.score*0.5});
+    }
+  }catch(e){}
+}
+
+/* ---------- géométrie ---------- */
+let VT={s:1,dx:0,dy:0,vw:1,vh:1};
+function videoFit(){const vw=video.videoWidth||1280,vh=video.videoHeight||720,s=Math.max(W/vw,H/vh);VT={s,vw,vh,dx:(W-vw*s)/2,dy:(H-vh*s)/2}}
+const P=i=>{const p=pts[i];return[W-(VT.dx+p.x*VT.vw*VT.s),VT.dy+p.y*VT.vh*VT.s]};
+function drawVideo(x){x.save();x.translate(W,0);x.scale(-1,1);x.drawImage(video,VT.dx,VT.dy,VT.vw*VT.s,VT.vh*VT.s);x.restore()}
+
+/* ---------- broderie ---------- */
+function nearest(pal,r,g2,b){let bi=0,bd=1e9;for(let i=0;i<pal.length;i++){const p=pal[i],dr=r-p[0],dg=g2-p[1],db=b-p[2],d=dr*dr*0.3+dg*dg*0.59+db*db*0.11;if(d<bd){bd=d;bi=i}}return bi}
+const rgba=(c,a=1)=>`rgba(${c[0]},${c[1]},${c[2]},${(c[3]??1)*a})`;
+const light=(c,k)=>[Math.min(255,c[0]+(255-c[0])*k),Math.min(255,c[1]+(255-c[1])*k),Math.min(255,c[2]+(255-c[2])*k),c[3]];
+const LV={lo:0,hi:255};
+function embroider(t){
+  const th=THEMES[S.theme],cols=DENS[S.dens][1],cell=W/cols,rows=Math.ceil(H/cell);
+  tg.fillStyle=fabric(th.fabric);tg.fillRect(0,0,W,H);
+  if(sm.width!==cols||sm.height!==rows){sm.width=cols;sm.height=rows}
+  sg.save();sg.setTransform(-cols/W,0,0,rows/(rows*cell)*1,cols,0);sg.drawImage(video,VT.dx,VT.dy,VT.vw*VT.s,VT.vh*VT.s);sg.restore();
+  const d=sg.getImageData(0,0,cols,rows).data;
+  // niveaux auto : la broderie garde du contraste même dans une pièce sombre
+  const hist=new Uint32Array(64);for(let i=0;i<d.length;i+=4)hist[Math.min(63,(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])>>2)]++;
+  const tot=d.length/4;let acc=0,lo=0,hi=63;for(let i=0;i<64;i++){acc+=hist[i];if(acc<tot*0.04)lo=i;if(acc<tot*0.985)hi=i}
+  LV.lo+=(lo*4-LV.lo)*0.15;LV.hi+=(Math.max(lo+8,hi)*4+4-LV.hi)*0.15;const lk=255/Math.max(30,LV.hi-LV.lo),lo0=LV.lo;
+  for(let i=0;i<d.length;i+=4){d[i]=clamp((d[i]-lo0)*lk,0,255);d[i+1]=clamp((d[i+1]-lo0)*lk,0,255);d[i+2]=clamp((d[i+2]-lo0)*lk,0,255)}
+  const ramp=th.ramp,pal=ramp?ramp:th.pal,paths=pal.map(()=>new Path2D()),inset=cell*0.1,jit=cell*0.06;
+  // graine stable par cellule pour un aspect "fait main" sans scintiller
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const i=(y*cols+x)*4,r=d[i],gg=d[i+1],b=d[i+2],l=(0.299*r+0.587*gg+0.114*b)/255;
+    let k;
+    if(ramp){k=Math.min(ramp.length-1,Math.floor(Math.pow(l,0.9)*ramp.length*1.02));if(!ramp[k])continue}
+    else{if(l<0.07)continue;k=nearest(pal,r,gg,b)}
+    const h=((x*73856093)^(y*19349663))>>>0,j1=((h&255)/255-0.5)*jit,j2=(((h>>8)&255)/255-0.5)*jit;
+    const x0=x*cell,y0=y*cell,p=paths[k];
+    if(S.stitch==='cross'){p.moveTo(x0+inset+j1,y0+inset+j2);p.lineTo(x0+cell-inset-j2,y0+cell-inset+j1);p.moveTo(x0+cell-inset+j2,y0+inset-j1);p.lineTo(x0+inset-j1,y0+cell-inset-j2)}
+    else if(S.stitch==='hatch'){const len=ramp?0.55+0.45*(k/(ramp.length-1)):0.95;const c=cell*(1-len)/2;p.moveTo(x0+c+j1,y0+cell-c);p.lineTo(x0+cell-c,y0+c+j2)}
+    else{const rr=cell*(ramp?0.18+0.2*(k/(ramp.length-1)):0.32);p.moveTo(x0+cell/2+rr+j1,y0+cell/2+j2);p.arc(x0+cell/2+j1,y0+cell/2+j2,rr,0,Math.PI*2)}
+  }
+  const lw=S.stitch==='dots'?0:cell*(S.stitch==='hatch'?0.3:0.27);tg.lineCap='round';
+  for(let k=0;k<pal.length;k++){
+    const c=pal[k];if(!c)continue;const p=paths[k];
+    if(S.stitch==='dots'){tg.fillStyle='rgba(0,0,0,0.45)';tg.save();tg.translate(cell*0.07,cell*0.09);tg.fill(p);tg.restore();tg.fillStyle=rgba(c);tg.fill(p);tg.save();tg.translate(-cell*0.05,-cell*0.06);tg.globalAlpha=0.35;tg.fillStyle=rgba(light(c,0.55));tg.scale(1,1);tg.fill(p);tg.restore();continue}
+    tg.save();tg.translate(cell*0.06,cell*0.08);tg.strokeStyle='rgba(0,0,0,0.5)';tg.lineWidth=lw*1.25;tg.stroke(p);tg.restore();
+    tg.strokeStyle=rgba(c);tg.lineWidth=lw;tg.stroke(p);
+    tg.save();tg.translate(-lw*0.18,-lw*0.18);tg.strokeStyle=rgba(light(c,0.5),0.55);tg.lineWidth=lw*0.32;tg.stroke(p);tg.restore();
+  }
+  if(pts&&performance.now()-faceSeen<400)outlines(th,cell,t);
+  particles(th,cell,t);
+}
+/* contours satinés des traits du visage (yeux, sourcils, lèvres, iris, ovale) */
+function outlines(th,cell,t){
+  if(!C)return;
+  const sets=[[C.FACE_LANDMARKS_FACE_OVAL,1],[C.FACE_LANDMARKS_LEFT_EYEBROW,1.2],[C.FACE_LANDMARKS_RIGHT_EYEBROW,1.2],[C.FACE_LANDMARKS_LEFT_EYE,1],[C.FACE_LANDMARKS_RIGHT_EYE,1],[C.FACE_LANDMARKS_LIPS,1.1],[C.FACE_LANDMARKS_LEFT_IRIS,0.9],[C.FACE_LANDMARKS_RIGHT_IRIS,0.9]];
+  const col=th.outline;tg.lineCap='round';tg.lineJoin='round';
+  sets.forEach(([cn,wk])=>{
+    if(!cn)return;const p=new Path2D();cn.forEach(e=>{const a=P(e.start),b=P(e.end);p.moveTo(a[0],a[1]);p.lineTo(b[0],b[1])});
+    const lw=cell*0.26*wk;tg.setLineDash([cell*0.6,cell*0.2]);
+    tg.save();tg.translate(cell*0.05,cell*0.07);tg.strokeStyle='rgba(0,0,0,0.55)';tg.lineWidth=lw*1.3;tg.stroke(p);tg.restore();
+    tg.strokeStyle=rgba(col);tg.lineWidth=lw;tg.stroke(p);
+    tg.strokeStyle=rgba(light(col,0.6),0.5);tg.lineWidth=lw*0.35;tg.stroke(p);
+  });
+  tg.setLineDash([]);
+}
+/* réactions brodées pilotées par les expressions (comme les Animoji) */
+const parts=[];let lastSpawn=0;
+function particles(th,cell,t){
+  const now=t/1000;
+  if(pts&&performance.now()-faceSeen<400){
+    const smile=((blend.mouthSmileLeft||0)+(blend.mouthSmileRight||0))/2,kiss=blend.mouthPucker||0;
+    if(smile>0.55&&now-lastSpawn>0.18){lastSpawn=now;[50,280].forEach(i=>{const[x,y]=P(i);parts.push({x:x+(Math.random()-0.5)*cell*4,y:y-cell*2,vx:(Math.random()-0.5)*cell*1.5,vy:-cell*(2+Math.random()*2),t:now,life:1.6,type:'star',s:cell*(0.8+Math.random()*0.8)})})}
+    if(kiss>0.6&&now-lastSpawn>0.35){lastSpawn=now;const[x,y]=P(13);parts.push({x,y,vx:(Math.random()-0.5)*cell*2,vy:-cell*5,t:now,life:2.2,type:'heart',s:cell*(1.6+Math.random())})}
+  }
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i],a=(now-p.t)/p.life;if(a>=1){parts.splice(i,1);continue}
+    const x=p.x+p.vx*(now-p.t),y=p.y+p.vy*(now-p.t),al=1-a*a,col=p.type==='heart'?[255,90,130]:th.outline;
+    tg.save();tg.translate(x,y);tg.globalAlpha=al;tg.lineCap='round';tg.lineWidth=cell*0.18;tg.setLineDash([cell*0.35,cell*0.16]);
+    const path=new Path2D(),s=p.s;
+    if(p.type==='star'){path.moveTo(-s,0);path.lineTo(s,0);path.moveTo(0,-s);path.lineTo(0,s);path.moveTo(-s*0.55,-s*0.55);path.lineTo(s*0.55,s*0.55);path.moveTo(s*0.55,-s*0.55);path.lineTo(-s*0.55,s*0.55)}
+    else{path.moveTo(0,s*0.35);path.bezierCurveTo(-s*1.3,-s*0.55,-s*0.45,-s*1.25,0,-s*0.45);path.bezierCurveTo(s*0.45,-s*1.25,s*1.3,-s*0.55,0,s*0.35)}
+    tg.strokeStyle='rgba(0,0,0,0.5)';tg.translate(cell*0.05,cell*0.07);tg.stroke(path);tg.translate(-cell*0.05,-cell*0.07);tg.strokeStyle=rgba(col);tg.stroke(path);
+    tg.restore();
+  }
+}
+
+/* ---------- ligne de couture (la frontière entre toi et ton jumeau) ---------- */
+let mid={x:0,y:0,dx:0,dy:1,ok:false};
+function updateMid(){
+  if(pts&&performance.now()-faceSeen<400){const a=P(10),b=P(152);let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;if(dy<0){dx=-dx;dy=-dy}
+    const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(!mid.ok){mid={x:mx,y:my,dx,dy,ok:true}}else{mid.x+=(mx-mid.x)*0.35;mid.y+=(my-mid.y)*0.35;mid.dx+=(dx-mid.dx)*0.35;mid.dy+=(dy-mid.dy)*0.35}}
+  else{mid.x+=(W/2-mid.x)*0.08;mid.y+=(H/2-mid.y)*0.08;mid.dx+=(0-mid.dx)*0.08;mid.dy+=(1-mid.dy)*0.08;mid.ok=false}
+}
+function sideClip(x,right){
+  const L=Math.hypot(W,H)*2,ax=mid.x-mid.dx*L,ay=mid.y-mid.dy*L,bx=mid.x+mid.dx*L,by=mid.y+mid.dy*L,nx=mid.dy,ny=-mid.dx,s=right?-1:1;
+  x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.lineTo(bx+nx*L*s,by+ny*L*s);x.lineTo(ax+nx*L*s,ay+ny*L*s);x.closePath();x.clip();
+}
+function seam(x,th,cell,t){
+  const L=Math.hypot(W,H),step=cell*0.7,n=Math.ceil(L*2/step),nx=mid.dy,ny=-mid.dx,amp=cell*0.32;
+  const p=new Path2D();let first=true;
+  for(let i=0;i<=n;i++){const d=-L+i*step,o=(i%2?1:-1)*amp,px=mid.x+mid.dx*d+nx*o,py=mid.y+mid.dy*d+ny*o;if(first){p.moveTo(px,py);first=false}else p.lineTo(px,py)}
+  x.lineCap='round';x.lineJoin='round';
+  x.save();x.translate(cell*0.05,cell*0.07);x.strokeStyle='rgba(0,0,0,0.55)';x.lineWidth=cell*0.26;x.stroke(p);x.restore();
+  x.strokeStyle=rgba(THEMES[S.theme].outline);x.lineWidth=cell*0.2;x.stroke(p);
+  x.strokeStyle='rgba(255,255,255,0.45)';x.lineWidth=cell*0.07;x.stroke(p);
+}
+
+/* ---------- boucle ---------- */
+let lastPill=0;
+function frame(t){
+  requestAnimationFrame(frame);
+  if(video.readyState<2)return;
+  track();videoFit();updateMid();
+  const th=THEMES[S.theme],cell=W/DENS[S.dens][1];
+  if(S.mode!=='you')embroider(t);
+  g.globalAlpha=1;
+  if(S.mode==='you'){drawVideo(g)}
+  else if(S.mode==='twin'){g.drawImage(tw,0,0)}
+  else{
+    g.save();sideClip(g,!S.swap);drawVideo(g);g.restore();
+    g.save();sideClip(g,S.swap);g.drawImage(tw,0,0);g.restore();
+    seam(g,th,cell,t);
+  }
+  const vg=g.createRadialGradient(W/2,H*0.45,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,0.45)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+  if(t-lastPill>110){lastPill=t;pills()}
+  if(lm&&performance.now()-faceSeen>1500&&!hintShown){hint(T.look,1800);hintShown=true;setTimeout(()=>hintShown=false,4000)}
+}
+let hintShown=false;
+const NAMES={eyeBlinkLeft:'blink',eyeBlinkRight:'blink',mouthSmileLeft:'smile',mouthSmileRight:'smile',jawOpen:'jaw open',browInnerUp:'brows up',browOuterUpLeft:'brow raise',browOuterUpRight:'brow raise',mouthPucker:'kiss',cheekPuff:'cheek puff',eyeSquintLeft:'squint',eyeSquintRight:'squint',mouthFunnel:'ooh',eyeWideLeft:'wide eyes',eyeWideRight:'wide eyes',mouthFrownLeft:'frown',mouthFrownRight:'frown',browDownLeft:'brow down',browDownRight:'brow down',noseSneerLeft:'sneer',noseSneerRight:'sneer',mouthPressLeft:'press',mouthPressRight:'press',tongueOut:'tongue',jawLeft:'jaw left',jawRight:'jaw right',mouthLeft:'mouth left',mouthRight:'mouth right',mouthRollLower:'lip roll',mouthRollUpper:'lip roll',mouthShrugLower:'shrug',mouthShrugUpper:'shrug',mouthStretchLeft:'stretch',mouthStretchRight:'stretch',mouthDimpleLeft:'dimple',mouthDimpleRight:'dimple',mouthClose:'lips closed',mouthUpperUpLeft:'lip up',mouthUpperUpRight:'lip up',mouthLowerDownLeft:'lip down',mouthLowerDownRight:'lip down',cheekSquintLeft:'cheek',cheekSquintRight:'cheek',jawForward:'jaw forward'};
+const NAMES_FR={blink:'clin d’œil',smile:'sourire','jaw open':'bouche ouverte','brows up':'sourcils levés','brow raise':'sourcil levé',kiss:'bisou','cheek puff':'joues gonflées',squint:'plissé',ooh:'ooh','wide eyes':'yeux grands ouverts',frown:'moue','brow down':'froncé',sneer:'nez plissé',press:'lèvres pincées',tongue:'langue','jaw left':'mâchoire gauche','jaw right':'mâchoire droite','mouth left':'bouche gauche','mouth right':'bouche droite','lip roll':'lèvres rentrées',shrug:'moue',stretch:'étiré',dimple:'fossette','lips closed':'lèvres fermées','lip up':'lèvre haute','lip down':'lèvre basse',cheek:'pommette','jaw forward':'menton avancé'};
+function pills(){
+  const box=$('#pills');if(!lm||performance.now()-faceSeen>500){box.style.opacity=0;return}box.style.opacity=1;
+  const agg={};for(const k in blend){const n=NAMES[k];if(!n)continue;agg[n]=Math.max(agg[n]||0,blend[k])}
+  const top=Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  while(box.children.length<3){const d=document.createElement('div');d.className='pill';d.innerHTML='<span></span><i><u></u></i>';box.appendChild(d)}
+  top.forEach(([n,v],i)=>{const el=box.children[i];el.firstChild.textContent=FR?(NAMES_FR[n]||n):n;el.querySelector('u').style.width=Math.round(v*100)+'%';el.style.opacity=v>0.08?1:0.35});
+}
+
+/* ---------- interface ---------- */
+function buildUI(){
+  const seg=$('#modeSeg');seg.innerHTML='';[['split',T.split],['twin',T.twin],['you',T.you]].forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.className=S.mode===v?'on':'';b.onclick=()=>{S.mode=v;save();[...seg.children].forEach(x=>x.classList.toggle('on',x===b))};seg.appendChild(b)});
+  const tr=$('#themeRow');tr.innerHTML='';Object.entries(THEMES).forEach(([k,v])=>{const b=document.createElement('button');b.className='chip'+(S.theme===k?' on':'');b.innerHTML=`<s style="background:${v.sw}"></s>${v.label}`;b.onclick=()=>{S.theme=k;save();[...tr.children].forEach(x=>x.classList.toggle('on',x===b))};tr.appendChild(b)});
+  const sr=$('#stitchRow');sr.innerHTML='';
+  Object.entries(STITCH).forEach(([k,l])=>{const b=document.createElement('button');b.className='chip'+(S.stitch===k?' on':'');b.textContent=l;b.dataset.g='s';b.onclick=()=>{S.stitch=k;save();[...sr.children].filter(x=>x.dataset.g==='s').forEach(x=>x.classList.toggle('on',x===b))};sr.appendChild(b)});
+  Object.entries(DENS).forEach(([k,[l]])=>{const b=document.createElement('button');b.className='chip'+(S.dens===k?' on':'');b.textContent=l;b.dataset.g='d';b.onclick=()=>{S.dens=k;save();[...sr.children].filter(x=>x.dataset.g==='d').forEach(x=>x.classList.toggle('on',x===b))};sr.appendChild(b)});
+  $('#flipBtn').onclick=()=>{S.swap=!S.swap;save()};
+  $('#infoBtn').onclick=()=>hint(T.info,4200);
+  $('#shutter').onclick=capture;
+  setTimeout(()=>hint(T.info,4200),1200);
+}
+
+/* ---------- capture : carte verticale 1080×1920 ---------- */
+let lastBlob=null;
+function capture(){
+  const f=$('#flash');f.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')));
+  const Wc=1080,Hc=1920,c=document.createElement('canvas');c.width=Wc;c.height=Hc;const x=c.getContext('2d');
+  const s=Math.max(Wc/W,Hc/H);x.drawImage(cv,(Wc-W*s)/2,(Hc-H*s)/2,W*s,H*s);
+  let gr=x.createLinearGradient(0,0,0,360);gr.addColorStop(0,'rgba(0,0,0,0.6)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,Wc,360);
+  gr=x.createLinearGradient(0,Hc-620,0,Hc);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,0.85)');x.fillStyle=gr;x.fillRect(0,Hc-620,Wc,620);
+  // monogramme
+  x.fillStyle='#5B2EFF';const r=22;x.beginPath();x.moveTo(72+r,80);x.arcTo(160,80,160,168,r);x.arcTo(160,168,72,168,r);x.arcTo(72,168,72,80,r);x.arcTo(72,80,160,80,r);x.fill();
+  x.fillStyle='#fff';x.font=`800 34px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText('NT',116,126);
+  x.textAlign='left';x.font=`700 26px ${FONT}`;x.fillText('N I N E   T W I N S',186,126);
+  // labels des côtés
+  if(S.mode==='split'){x.font=`700 24px ${FONT}`;x.globalAlpha=0.9;const L=S.swap?[T.tw2,T.you2]:[T.you2,T.tw2];x.textAlign='left';x.fillText(L[0],72,260);x.textAlign='right';x.fillText(L[1],Wc-72,260);x.globalAlpha=1}
+  x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle='#fff';x.font=`800 96px ${FONT}`;
+  x.fillText(FR?'Toi ×':'You ×',72,Hc-300);x.fillText(FR?'ton jumeau.':'your twin.',72,Hc-196);
+  x.font=`500 32px ${FONT}`;x.fillStyle='rgba(255,255,255,0.7)';x.fillText('ninetwins.com/twin',72,Hc-110);
+  x.textAlign='right';x.fillText(new Date().toLocaleDateString(FR?'fr-FR':'en-GB',{day:'2-digit',month:'short',year:'numeric'}),Wc-72,Hc-110);
+  c.toBlob(b=>{lastBlob=b;const u=URL.createObjectURL(b);$('#shot').src=u;$('#dlBtn').href=u;$('#modal').classList.add('on');
+    const file=new File([b],'nine-twins-twin.jpg',{type:'image/jpeg'});$('#shareBtn').style.display=(navigator.canShare&&navigator.canShare({files:[file]}))?'':'none'},'image/jpeg',0.92);
+}
+$('#shareBtn').onclick=()=>{if(!lastBlob)return;const file=new File([lastBlob],'nine-twins-twin.jpg',{type:'image/jpeg'});navigator.share({files:[file],title:'Nine Twins',text:'ninetwins.com/twin'}).catch(()=>{})};
+$('#closeBtn').onclick=()=>$('#modal').classList.remove('on');
+</script>
+</body>
+</html>
